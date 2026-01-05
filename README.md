@@ -1,4 +1,4 @@
-# Spatially Resolved Histomolecular Subtype (SpaRHS) whole-slide image (WSI) pipeline
+# Spatially Resolved Histomolecular Subtyping (SpaRHS) whole-slide image (WSI) pipeline
 
 This pipeline consists of 3 components:
 1. Embedding generator

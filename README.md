@@ -5,7 +5,7 @@
 This pipeline consists of 3 components:
 1. Embedding generator
 2. Tile predictor
-3. SpaRHS integration tool
+3. SpaRHS Viewer
 
 The first to components must be run locally using python scripts. The last step is an R script which provides text output and visualizations of SpaRHS using files generated in the first 2 steps.
 
@@ -33,32 +33,13 @@ python3 generate_embeddings.py /path/to/newline_separated/svs_files_list.txt /pa
 ```
 
 ## Tile predictor
-The tile predictor takes the output from the embedding generator and applies the Histologic S1, S2, and S3 models to each tile, producing a single output file (in the format *.sparhs) which will be used in the final step.
+The tile predictor takes the output from the embedding generator and applies the Histologic S1, S2, and S3 models to each tile, producing a single output file (in the format *.parquet) for each sample which will be used in the final step.
 
 ```bash
 python3 predict_tiles.py /path/to/output_directory/
 ```
 
-## SpaRHS integration tool
-This R tool will integrate tile-level predictions to assign SpaRHS subtypes. In addition, a PCA plot for th entire cohort and individual slide heatmaps for Histologic S1, S2, and S3 scores will be generated.
+## SpaRHS Viewer
+The .parquet files from the preceding step can simply be uploaded to the SpaRHS Viewer: [tyleryasaka.shinyapps.io/SpaRHS](https://tyleryasaka.shinyapps.io/SpaRHS/)
 
-First install required packages:
-```R
-required_packages = c("ggplot2", "dplyr", "mgcv", "paletteer", "tools")
-new_packages = required_packages[!(required_packages %in% installed.packages()[,"Package"])]
-if (length(new_packages) > 0) {
-  install.packages(new_packages)
-}
-```
-
-Then create a `.env` file in this directory, with one line in it specifying the `output_directory` *used in the above steps* (SOURCE_DIR):
-```.env
-SOURCE_DIR=/path/to/output_directory/
-```
-Then, simply run the `get_SpaRHS.R` script in this repository. It will create the following files:
-- `SpaRHS.csv`: Output file with SpaRHS assignments
-- `SpaRHS_PCA.pdf`: PCA plot for entire cohort
-- `my-sample-name` (There will be a subfolder for each of your samples)
-  - `my-sample-name_S1_heat.pdf`: S1 heatmap
-  - `my-sample-name_S2_heat.pdf`: S2 heatmap
-  - `my-sample-name_S3_heat.pdf`: S3 heatmap
+![SpaRHS Viewer Screenshot](img/viewer.png "SpaRHS Viewer")

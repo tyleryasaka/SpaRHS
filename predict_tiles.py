@@ -5,6 +5,9 @@ from functools import reduce
 from Classifier import tile_transform, CNNClassifier, TileDataset, get_probs
 import sys
 import os
+import pyarrow as pa
+import pyarrow.parquet as pq
+import json
 
 source_dir = sys.argv[1]
 samples = [f.name for f in os.scandir(source_dir) if f.is_dir()]
@@ -52,9 +55,14 @@ for sample in samples:
     ]
     out_df = reduce(lambda left, right: pd.merge(left, right, on='tile_name'), preds_by_model)
     out_df = pd.merge(out_df, coordinates_df, on='tile_name', how='left')
-    out_df = out_df.assign(**meta_dict)
-    sys.stdout.flush()
+    out_df = out_df[['S1', 'S2', 'S3', 'x', 'y']]
+    table = pa.Table.from_pandas(out_df, preserve_index=False)
+    custom_metadata = table.schema.metadata or {}
+    custom_metadata[b'sparhs_meta'] = json.dumps(meta_dict).encode('utf-8')
+    table = table.replace_schema_metadata(custom_metadata)
 
-    out_csv_path = os.path.join(source_dir, f'{sample}.sparhs')
-    out_df.to_csv(out_csv_path, index=False)
+    out_pq_path = os.path.join(source_dir, f'{sample}.parquet')
+    pq.write_table(table, out_pq_path)
+
+    sys.stdout.flush()
     print(f'Predictions complete for {sample}')
